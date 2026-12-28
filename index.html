@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Arnold Split Tracker</title>
 <meta name="theme-color" content="#0f172a">
 <style>
@@ -23,7 +23,7 @@
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     background: var(--bg);
     color: var(--text);
-    padding-bottom: 90px;
+    padding-bottom: calc(116px + env(safe-area-inset-bottom));
   }
   header {
     position: sticky;
@@ -55,11 +55,12 @@
     border-top: 1px solid #334155;
     display: grid;
     grid-template-columns: repeat(4, 1fr);
+    padding-bottom: env(safe-area-inset-bottom);
     z-index: 30;
   }
   .tab-btn {
     background: none; border: none; color: var(--muted);
-    padding: 12px 4px; font-size: 12px; cursor: pointer;
+    padding: 10px 4px; font-size: 12px; cursor: pointer;
     display: flex; flex-direction: column; align-items: center; gap: 4px;
   }
   .tab-btn.active { color: var(--accent); font-weight: 600; }
@@ -71,6 +72,7 @@
     border: 1px solid #334155;
   }
   .row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .row-wrap { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
   .btn {
     background: var(--accent); color: #0f172a; border: none;
     padding: 10px 14px; border-radius: 8px; font-weight: 700; cursor: pointer;
@@ -80,11 +82,29 @@
   .btn-danger { background: var(--red); color: #fff; }
   .btn-green { background: var(--green); color: #052e16; }
   .btn-sm { padding: 6px 10px; font-size: 12px; }
-  .session-pills { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+  .btn-xs { padding: 4px 8px; font-size: 11px; }
+  .session-pills {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 12px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+    scrollbar-width: none;
+  }
+  .session-pills::-webkit-scrollbar { display: none; }
   .pill {
-    padding: 10px 6px; text-align: center; border-radius: 10px;
-    background: var(--card); border: 1px solid #334155; color: var(--muted);
-    cursor: pointer; font-size: 13px; font-weight: 600;
+    flex: 1 0 auto;
+    min-width: 96px;
+    padding: 10px 12px;
+    text-align: center;
+    border-radius: 10px;
+    background: var(--card);
+    border: 1px solid #334155;
+    color: var(--muted);
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
   }
   .pill.active { background: var(--accent); color: #0f172a; border-color: var(--accent); }
   .badge {
@@ -98,16 +118,28 @@
     gap: 8px; align-items: center;
     padding: 8px 0; border-top: 1px solid #33415588;
   }
+  .set-row.modal-set {
+    grid-template-columns: 26px 1fr 1fr 34px;
+  }
   .stepper {
     display: flex; align-items: center; background: #0f172a;
     border-radius: 8px; border: 1px solid #334155; overflow: hidden;
   }
   .stepper button {
     background: #1e293b; color: var(--text); border: none;
-    width: 32px; height: 36px; font-size: 18px; font-weight: bold; cursor: pointer;
+    width: 30px; height: 36px; font-size: 18px; font-weight: bold; cursor: pointer;
+    flex-shrink: 0;
   }
   .stepper span {
-    flex: 1; text-align: center; font-size: 14px; font-weight: 600;
+    flex: 1; display: flex; align-items: center; justify-content: center;
+    height: 36px; text-align: center; font-size: 13px; font-weight: 600;
+    cursor: pointer; padding: 0 2px; white-space: nowrap; overflow: hidden;
+  }
+  .stepper input.inline-edit {
+    flex: 1; width: 100%; min-width: 0; margin: 0; padding: 0 2px;
+    border: none; border-radius: 0; background: #1e293b;
+    color: var(--accent); text-align: center; font-size: 13px; font-weight: 700;
+    outline: none; height: 36px;
   }
   .ghost { font-size: 11px; color: var(--muted); margin-top: 2px; }
   .check-btn {
@@ -120,18 +152,31 @@
     border: 1px solid #334155; border-radius: 8px; padding: 10px;
     font-size: 14px; margin-top: 4px;
   }
+  input[type="checkbox"] { width: auto; margin: 0; }
   label { font-size: 12px; color: var(--muted); display: block; margin-top: 8px; }
-  .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-top: 10px; }
+  .checkbox-line {
+    display: flex; align-items: center; gap: 8px; margin-top: 10px;
+    color: var(--text); font-size: 13px; cursor: pointer;
+  }
+  .cal-weekdays {
+    display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px;
+    margin-top: 10px; text-align: center; font-size: 11px; color: var(--muted); font-weight: 600;
+  }
+  .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-top: 6px; }
   .cal-day {
     aspect-ratio: 1; background: #0f172a; border-radius: 8px;
     display: flex; flex-direction: column; align-items: center; justify-content: center;
     font-size: 13px; border: 1px solid #334155; cursor: pointer; position: relative;
   }
   .cal-day.has-log { border-color: var(--green); background: #22c55e22; }
+  .cal-day.today { color: var(--accent); font-weight: 700; }
+  .cal-day.selected { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
   .cal-day.empty { opacity: 0.2; cursor: default; }
   .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--green); margin-top: 3px; }
   .timer-bar {
-    position: fixed; bottom: 64px; left: 12px; right: 12px; max-width: 696px; margin: 0 auto;
+    position: fixed;
+    bottom: calc(74px + env(safe-area-inset-bottom));
+    left: 12px; right: 12px; max-width: 696px; margin: 0 auto;
     background: #0f172a; border: 1px solid var(--accent); border-radius: 12px;
     padding: 10px 14px; display: none; justify-content: space-between; align-items: center;
     z-index: 25; box-shadow: 0 10px 25px rgba(0,0,0,0.5);
@@ -147,6 +192,20 @@
     width: 100%; max-width: 560px; max-height: 90vh; overflow-y: auto; padding: 16px;
   }
   .muted { color: var(--muted); font-size: 12px; }
+  .log-preview {
+    margin-top: 10px; padding-top: 10px; border-top: 1px solid #33415588;
+    font-size: 12px; color: var(--muted);
+  }
+  .log-preview div { margin-bottom: 4px; }
+  .volume-banner {
+    text-align: center; padding: 10px; border-radius: 10px;
+    background: #0f172a; border: 1px solid #334155; font-size: 13px; color: var(--muted);
+  }
+  .volume-banner strong { color: var(--accent); }
+  .pr-hist-item {
+    border-top: 1px solid #33415566; padding-top: 6px; margin-top: 6px;
+    font-size: 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px;
+  }
 </style>
 </head>
 <body>
@@ -169,9 +228,10 @@
         <button class="btn btn-green" onclick="finishWorkout()">Terminer</button>
       </div>
       <label>Note de séance</label>
-      <input type="text" id="sessionNote" placeholder="Ex: Bonne forme, sommeil OK...">
+      <input type="text" id="sessionNote" placeholder="Ex: Bonne forme, sommeil OK..." oninput="saveDraftNote(this.value)">
     </div>
     <div id="exercisesContainer"></div>
+    <div class="volume-banner" id="volumeBanner">Tonnage validé : <strong>0 kg</strong></div>
   </section>
 
   <!-- ONGLET CALENDRIER -->
@@ -182,10 +242,16 @@
         <strong id="calMonthLabel"></strong>
         <button class="btn btn-secondary btn-sm" onclick="changeMonth(1)">▶</button>
       </div>
+      <div class="cal-weekdays">
+        <div>L</div><div>M</div><div>M</div><div>J</div><div>V</div><div>S</div><div>D</div>
+      </div>
       <div class="cal-grid" id="calGrid"></div>
     </div>
     <div class="row" style="margin-bottom:10px;">
-      <strong>Historique</strong>
+      <div class="row-wrap">
+        <strong id="calHistoryTitle">Historique récent</strong>
+        <button id="calClearFilterBtn" class="btn btn-secondary btn-xs hidden" onclick="clearCalendarFilter()">Tout afficher</button>
+      </div>
       <button class="btn btn-sm" onclick="openAddPastSession()">+ Séance passée</button>
     </div>
     <div id="dayLogsContainer"></div>
@@ -194,17 +260,17 @@
   <!-- ONGLET PR -->
   <section id="tab-pr" class="hidden">
     <div class="card">
-      <strong>Ajouter / Modifier un PR (séance dédiée)</strong>
+      <strong>Ajouter un PR (séance dédiée)</strong>
       <label>Exercice</label>
       <select id="prExercise"></select>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
         <div>
           <label>Poids (kg)</label>
-          <input type="number" step="0.5" id="prWeight" placeholder="Ex: 40">
+          <input type="text" inputmode="decimal" id="prWeight" placeholder="Ex: 40">
         </div>
         <div>
           <label>Répétitions</label>
-          <input type="number" id="prReps" placeholder="Ex: 1">
+          <input type="text" inputmode="numeric" id="prReps" placeholder="Ex: 1">
         </div>
       </div>
       <label>Date</label>
@@ -220,15 +286,26 @@
   <section id="tab-program" class="hidden">
     <div class="card">
       <div class="row">
-        <strong>Éditer le programme</strong>
-        <button class="btn btn-sm" onclick="openAddExercise()">+ Exercice</button>
+        <strong>Types de séances</strong>
+        <button class="btn btn-sm" onclick="openSessionModal()">+ Séance</button>
       </div>
       <div class="session-pills" id="progSessionPills" style="margin-top:10px;"></div>
+      <div class="row" style="margin-bottom:8px;">
+        <div class="muted" id="progSessionMeta"></div>
+        <div class="row-wrap">
+          <button class="btn btn-secondary btn-xs" onclick="openSessionModal(progSessionIdx)">Renommer</button>
+          <button class="btn btn-danger btn-xs" onclick="deleteSessionType(progSessionIdx)">Suppr.</button>
+        </div>
+      </div>
+      <div class="row" style="margin-top:10px; padding-top:10px; border-top:1px solid #334155;">
+        <strong>Exercices de la séance</strong>
+        <button class="btn btn-sm" onclick="openExerciseModal()">+ Exercice</button>
+      </div>
       <div id="progExercisesList"></div>
     </div>
     <div class="card">
       <strong>Sauvegarde / Export</strong>
-      <div class="muted" style="margin:6px 0 10px;">Les données sont enregistrées en local sur ton appareil.</div>
+      <div class="muted" style="margin:6px 0 10px;">Les données (programme, historique, PR et séance en cours) sont enregistrées en local.</div>
       <div class="row">
         <button class="btn btn-secondary" style="flex:1;" onclick="exportData()">Exporter JSON</button>
         <label class="btn btn-secondary" style="flex:1;text-align:center;margin:0;cursor:pointer;">
@@ -311,20 +388,103 @@ const DEFAULT_PROGRAM = [
 let state = loadState();
 let currentSessionIdx = 0;
 let progSessionIdx = 0;
-let activeDraft = {};
+let activeDraft = loadDraft();
+let draftNotes = loadDraftNotes();
 let calDate = new Date();
+let selectedCalendarDate = null;
+let expandedLogs = {};
+let editingLogDraft = null;
+let editingLogIsNew = false;
 let timerInterval = null;
-let timerSeconds = 0;
+let timerEndTime = null;
+let audioCtx = null;
+
+function getLocalDateStr(d = new Date()) {
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
+function getLogTimestamp(log) {
+  if (log && typeof log.id === 'string' && log.id.startsWith('log_')) {
+    const n = parseInt(log.id.slice(4), 10);
+    if (!isNaN(n)) return n;
+  }
+  return 0;
+}
+
+function sortLogs() {
+  state.logs.sort((a, b) => {
+    const cmp = (a.date || '').localeCompare(b.date || '');
+    if (cmp !== 0) return cmp;
+    return getLogTimestamp(a) - getLogTimestamp(b);
+  });
+}
 
 function loadState() {
   try {
     const raw = localStorage.getItem('arnold_split_v2');
-    if (raw) return JSON.parse(raw);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (!parsed.program || !Array.isArray(parsed.program) || !parsed.program.length) {
+        parsed.program = DEFAULT_PROGRAM;
+      }
+      if (!Array.isArray(parsed.logs)) parsed.logs = [];
+      if (!parsed.prs || typeof parsed.prs !== 'object' || Array.isArray(parsed.prs)) parsed.prs = {};
+      Object.keys(parsed.prs).forEach(k => {
+        if (!Array.isArray(parsed.prs[k])) {
+          parsed.prs[k] = parsed.prs[k] ? [parsed.prs[k]] : [];
+        }
+      });
+      parsed.logs.sort((a, b) => {
+        const cmp = (a.date || '').localeCompare(b.date || '');
+        if (cmp !== 0) return cmp;
+        return getLogTimestamp(a) - getLogTimestamp(b);
+      });
+      return parsed;
+    }
   } catch (e) {}
   return { program: DEFAULT_PROGRAM, logs: [], prs: {} };
 }
+
 function saveState() {
-  localStorage.setItem('arnold_split_v2', JSON.stringify(state));
+  try {
+    localStorage.setItem('arnold_split_v2', JSON.stringify(state));
+  } catch (e) {}
+}
+
+function loadDraft() {
+  try {
+    const raw = localStorage.getItem('arnold_split_draft_v3');
+    return raw ? JSON.parse(raw) : {};
+  } catch (e) { return {}; }
+}
+
+function saveDraft() {
+  try {
+    localStorage.setItem('arnold_split_draft_v3', JSON.stringify(activeDraft));
+  } catch (e) {}
+}
+
+function loadDraftNotes() {
+  try {
+    const raw = localStorage.getItem('arnold_split_notes_v3');
+    return raw ? JSON.parse(raw) : {};
+  } catch (e) { return {}; }
+}
+
+function saveDraftNotes() {
+  try {
+    localStorage.setItem('arnold_split_notes_v3', JSON.stringify(draftNotes));
+  } catch (e) {}
+}
+
+function saveDraftNote(val) {
+  const s = state.program[currentSessionIdx];
+  if (!s) return;
+  draftNotes[s.id] = val;
+  saveDraftNotes();
 }
 
 function updateNetStatus() {
@@ -344,51 +504,129 @@ updateNetStatus();
 function getLastPerf(exId) {
   for (let i = state.logs.length - 1; i >= 0; i--) {
     const found = state.logs[i].exercises.find(e => e.id === exId);
-    if (found && found.sets.length) return found.sets;
+    if (found && found.sets && found.sets.length) return found.sets;
   }
   return null;
 }
 
+function getExerciseHistory(exId, limit = 5) {
+  const hist = [];
+  for (let i = state.logs.length - 1; i >= 0 && hist.length < limit; i--) {
+    const log = state.logs[i];
+    const found = log.exercises.find(e => e.id === exId);
+    if (found && found.sets && found.sets.length) {
+      hist.push({ date: log.date, sets: found.sets, note: log.note });
+    }
+  }
+  return hist;
+}
+
+function estimate1RM(weight, reps) {
+  if (!weight || !reps) return 0;
+  if (reps === 1) return weight;
+  return Math.round(weight * (1 + reps / 30) * 10) / 10;
+}
+
+function getLastBest1RM(exId) {
+  const last = getLastPerf(exId);
+  if (!last) return 0;
+  let best = 0;
+  last.forEach(ls => {
+    const e1 = estimate1RM(ls.weight, ls.reps);
+    if (e1 > best) best = e1;
+  });
+  return best;
+}
+
 function initDraft() {
+  if (currentSessionIdx >= state.program.length) currentSessionIdx = 0;
   const session = state.program[currentSessionIdx];
-  if (!activeDraft[session.id]) {
-    activeDraft[session.id] = {};
-    session.exercises.forEach(ex => {
+  if (!activeDraft[session.id]) activeDraft[session.id] = {};
+  session.exercises.forEach(ex => {
+    if (!activeDraft[session.id][ex.id] || !activeDraft[session.id][ex.id].length) {
       const last = getLastPerf(ex.id);
       activeDraft[session.id][ex.id] = Array.from({ length: ex.sets }, (_, i) => ({
         weight: last && last[i] ? last[i].weight : 0,
         reps: last && last[i] ? last[i].reps : 10,
         done: false
       }));
+    }
+  });
+  saveDraft();
+}
+
+function computeWorkoutVolume(session) {
+  let total = 0;
+  if (!session || !activeDraft[session.id]) return 0;
+  session.exercises.forEach(ex => {
+    const sets = activeDraft[session.id][ex.id] || [];
+    const mult = ex.perHand ? 2 : 1;
+    sets.forEach(st => {
+      if (st.done) total += (st.weight * mult) * st.reps;
     });
+  });
+  return Math.round(total);
+}
+
+function updateWorkoutVolume() {
+  const session = state.program[currentSessionIdx];
+  const banner = document.getElementById('volumeBanner');
+  if (banner) {
+    banner.innerHTML = `Tonnage validé : <strong>${computeWorkoutVolume(session).toLocaleString('fr-FR')} kg</strong>`;
   }
+}
+
+function updateRowRecordBadge(exId, setIdx, sId) {
+  const el = document.getElementById(`row-idx-${exId}-${setIdx}`);
+  if (!el) return;
+  const st = activeDraft[sId][exId][setIdx];
+  const lastBest1RM = getLastBest1RM(exId);
+  const isBetter = lastBest1RM > 0 && st.done && estimate1RM(st.weight, st.reps) > lastBest1RM;
+  el.innerHTML = `#${setIdx + 1}${isBetter ? '<div title="Nouveau record estimé">🔥</div>' : ''}`;
 }
 
 function renderWorkout() {
   initDraft();
   const pills = document.getElementById('sessionPills');
   pills.innerHTML = state.program.map((s, idx) =>
-    `<button class="pill ${idx === currentSessionIdx ? 'active' : ''}" onclick="selectSession(${idx})">${s.name}</button>`
+    `<button class="pill ${idx === currentSessionIdx ? 'active' : ''}" onclick="selectSession(${idx})">${escapeHtml(s.name)}</button>`
   ).join('');
 
   const session = state.program[currentSessionIdx];
-  document.getElementById('activeSessionTitle').textContent = session.fullName;
+  document.getElementById('activeSessionTitle').textContent = session.fullName || session.name;
   document.getElementById('activeSessionDate').textContent = new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
+  document.getElementById('sessionNote').value = draftNotes[session.id] || '';
 
   const container = document.getElementById('exercisesContainer');
+  if (!session.exercises.length) {
+    container.innerHTML = `
+      <div class="card muted" style="text-align:center;">
+        Aucun exercice dans cette séance.
+        <div style="margin-top:10px;">
+          <button class="btn btn-sm" onclick="switchTab('program', document.querySelectorAll('.tab-btn')[3])">Configurer le programme</button>
+        </div>
+      </div>
+    `;
+    updateWorkoutVolume();
+    return;
+  }
+
   container.innerHTML = session.exercises.map(ex => {
     const last = getLastPerf(ex.id);
     const sets = activeDraft[session.id][ex.id];
     const perHandBadge = ex.perHand ? `<span class="badge">par main</span>` : '';
+    const lastBest1RM = getLastBest1RM(ex.id);
+
     const rows = sets.map((st, idx) => {
       const ghostTxt = last && last[idx] ? `préc: ${last[idx].weight}kg × ${last[idx].reps}` : '';
+      const isBetter = lastBest1RM > 0 && st.done && estimate1RM(st.weight, st.reps) > lastBest1RM;
       return `
         <div class="set-row">
-          <div class="muted" style="text-align:center;">#${idx + 1}</div>
+          <div class="muted" id="row-idx-${ex.id}-${idx}" style="text-align:center;">#${idx + 1}${isBetter ? '<div title="Nouveau record estimé">🔥</div>' : ''}</div>
           <div>
             <div class="stepper">
               <button onclick="stepVal('${session.id}','${ex.id}',${idx},'weight',-${ex.step})">−</button>
-              <span>${st.weight} kg</span>
+              <span onclick="editInlineValue(this,'${session.id}','${ex.id}',${idx},'weight',false)">${st.weight} kg</span>
               <button onclick="stepVal('${session.id}','${ex.id}',${idx},'weight',${ex.step})">+</button>
             </div>
             ${ghostTxt ? `<div class="ghost">${ghostTxt}</div>` : ''}
@@ -396,7 +634,7 @@ function renderWorkout() {
           <div>
             <div class="stepper">
               <button onclick="stepVal('${session.id}','${ex.id}',${idx},'reps',-1)">−</button>
-              <span>${st.reps} rep</span>
+              <span onclick="editInlineValue(this,'${session.id}','${ex.id}',${idx},'reps',false)">${st.reps} rep</span>
               <button onclick="stepVal('${session.id}','${ex.id}',${idx},'reps',1)">+</button>
             </div>
           </div>
@@ -404,29 +642,140 @@ function renderWorkout() {
         </div>
       `;
     }).join('');
+
     return `
       <div class="card">
         <div class="row" style="margin-bottom:6px;">
           <div>
-            <strong>${ex.name}</strong>${perHandBadge}
-            <div class="muted">Cible : ${ex.sets} × ${ex.target} · Repos ${ex.rest}s</div>
+            <strong>${escapeHtml(ex.name)}</strong>${perHandBadge}
+            <div class="muted">Cible : ${ex.sets} × ${escapeHtml(ex.target)} · Repos ${ex.rest}s</div>
+          </div>
+          <div class="row-wrap">
+            <button class="btn btn-secondary btn-xs" onclick="startTimer(${ex.rest})" title="Lancer le chrono">⏱ ${ex.rest}s</button>
+            <button class="btn btn-secondary btn-xs" onclick="openExerciseHistory('${ex.id}')" title="Historique">↺</button>
           </div>
         </div>
         ${rows}
+        <div class="row" style="margin-top:8px; padding-top:6px; border-top:1px dashed #334155;">
+          <button class="btn btn-secondary btn-xs" onclick="addDraftSet('${session.id}','${ex.id}')">+ Série</button>
+          ${sets.length > 1 ? `<button class="btn btn-secondary btn-xs" onclick="removeDraftSet('${session.id}','${ex.id}')">− Série</button>` : ''}
+        </div>
       </div>
     `;
   }).join('');
+
+  updateWorkoutVolume();
 }
 
-function selectSession(idx) { currentSessionIdx = idx; renderWorkout(); }
-function stepVal(sId, exId, i, field, delta) {
-  const s = activeDraft[sId][exId][i];
-  s[field] = Math.max(0, Math.round((s[field] + delta) * 10) / 10);
+function editInlineValue(spanEl, sId, exIdOrEi, setIdx, field, isModal) {
+  let currentVal = 0;
+  if (isModal) {
+    if (!editingLogDraft) return;
+    currentVal = editingLogDraft.exercises[exIdOrEi].sets[setIdx][field];
+  } else {
+    currentVal = activeDraft[sId][exIdOrEi][setIdx][field];
+  }
+
+  const input = document.createElement('input');
+  input.type = 'text';
+  input.inputMode = field === 'weight' ? 'decimal' : 'numeric';
+  input.enterKeyHint = 'done';
+  input.autocomplete = 'off';
+  input.className = 'inline-edit';
+  input.value = currentVal === 0 ? '' : String(currentVal);
+  input.placeholder = '0';
+
+  let committed = false;
+  let cancelled = false;
+
+  const commit = () => {
+    if (committed) return;
+    committed = true;
+
+    let finalVal = currentVal;
+    if (!cancelled) {
+      const cleaned = String(input.value).trim().replace(/\s+/g, '').replace(',', '.');
+      if (cleaned !== '') {
+        const parsed = parseFloat(cleaned);
+        if (!isNaN(parsed) && parsed >= 0) {
+          finalVal = field === 'weight'
+            ? Math.round(parsed * 10) / 10
+            : Math.round(parsed);
+        }
+      }
+    }
+
+    if (isModal) {
+      if (editingLogDraft) {
+        editingLogDraft.exercises[exIdOrEi].sets[setIdx][field] = finalVal;
+      }
+    } else {
+      activeDraft[sId][exIdOrEi][setIdx][field] = finalVal;
+      saveDraft();
+      updateWorkoutVolume();
+      updateRowRecordBadge(exIdOrEi, setIdx, sId);
+    }
+
+    const newSpan = document.createElement('span');
+    const unit = field === 'weight' ? ' kg' : (isModal ? ' r' : ' rep');
+    newSpan.textContent = `${finalVal}${unit}`;
+    newSpan.onclick = function() {
+      editInlineValue(this, sId, exIdOrEi, setIdx, field, isModal);
+    };
+    input.replaceWith(newSpan);
+  };
+
+  input.addEventListener('blur', commit);
+  input.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      input.blur();
+    } else if (e.key === 'Escape') {
+      e.preventDefault();
+      cancelled = true;
+      input.blur();
+    }
+  });
+
+  spanEl.replaceWith(input);
+  input.focus();
+  input.select();
+}
+
+function addDraftSet(sId, exId) {
+  const arr = activeDraft[sId][exId];
+  const last = arr[arr.length - 1] || { weight: 0, reps: 10, done: false };
+  arr.push({ weight: last.weight, reps: last.reps, done: false });
+  saveDraft();
   renderWorkout();
 }
+
+function removeDraftSet(sId, exId) {
+  const arr = activeDraft[sId][exId];
+  if (arr.length <= 1) return;
+  arr.pop();
+  saveDraft();
+  renderWorkout();
+}
+
+function selectSession(idx) {
+  currentSessionIdx = idx;
+  renderWorkout();
+}
+
+function stepVal(sId, exId, i, field, delta) {
+  const s = activeDraft[sId][exId][i];
+  s[field] = field === 'reps'
+    ? Math.max(0, Math.round(s[field] + delta))
+    : Math.max(0, Math.round((s[field] + delta) * 10) / 10);
+  saveDraft();
+  renderWorkout();
+}
+
 function toggleDone(sId, exId, i, rest) {
   const s = activeDraft[sId][exId][i];
   s.done = !s.done;
+  saveDraft();
   if (s.done) startTimer(rest);
   renderWorkout();
 }
@@ -434,53 +783,155 @@ function toggleDone(sId, exId, i, rest) {
 function finishWorkout() {
   const session = state.program[currentSessionIdx];
   const note = document.getElementById('sessionNote').value.trim();
-  const exercises = session.exercises.map(ex => ({
-    id: ex.id,
-    name: ex.name,
-    perHand: ex.perHand,
-    step: ex.step,
-    sets: activeDraft[session.id][ex.id].filter(s => s.done || s.weight > 0)
-  }));
-  const today = new Date().toISOString().slice(0, 10);
+  const exercises = session.exercises
+    .map(ex => ({
+      id: ex.id,
+      name: ex.name,
+      perHand: ex.perHand,
+      step: ex.step,
+      sets: (activeDraft[session.id][ex.id] || []).filter(s => s.done)
+    }))
+    .filter(ex => ex.sets.length > 0);
+
+  if (!exercises.length) {
+    alert('Coche au moins une série (✓) avant de terminer la séance.');
+    return;
+  }
+
   state.logs.push({
     id: 'log_' + Date.now(),
-    date: today,
+    date: getLocalDateStr(),
     sessionId: session.id,
-    sessionName: session.fullName,
+    sessionName: session.fullName || session.name,
     note,
     exercises
   });
+  sortLogs();
   saveState();
+
   delete activeDraft[session.id];
+  delete draftNotes[session.id];
+  saveDraft();
+  saveDraftNotes();
   document.getElementById('sessionNote').value = '';
   alert('Séance enregistrée !');
   renderWorkout();
 }
 
-function startTimer(sec) {
-  stopTimer();
-  timerSeconds = sec;
-  document.getElementById('timerBar').classList.add('show');
-  updateTimerText();
-  timerInterval = setInterval(() => {
-    timerSeconds--;
-    if (timerSeconds <= 0) stopTimer();
-    else updateTimerText();
-  }, 1000);
-}
-function adjustTimer(d) { timerSeconds = Math.max(0, timerSeconds + d); updateTimerText(); }
-function stopTimer() {
-  clearInterval(timerInterval);
-  document.getElementById('timerBar').classList.remove('show');
-}
-function updateTimerText() {
-  const m = String(Math.floor(timerSeconds / 60)).padStart(2, '0');
-  const s = String(timerSeconds % 60).padStart(2, '0');
-  document.getElementById('timerDisplay').textContent = `${m}:${s}`;
+function openExerciseHistory(exId) {
+  const allExos = state.program.flatMap(s => s.exercises);
+  const ex = allExos.find(e => e.id === exId);
+  const hist = getExerciseHistory(exId, 5);
+  const root = document.getElementById('modalRoot');
+  root.classList.remove('hidden');
+  root.innerHTML = `
+    <div class="modal-backdrop" onclick="if(event.target===this) closeModal()">
+      <div class="modal">
+        <div class="row">
+          <strong>Historique : ${escapeHtml(ex ? ex.name : exId)}</strong>
+          <button class="btn btn-secondary btn-sm" onclick="closeModal()">✕</button>
+        </div>
+        ${hist.length ? hist.map(h => `
+          <div style="border-top:1px solid #334155; padding:10px 0;">
+            <div class="muted">${h.date}${h.note ? ' · ' + escapeHtml(h.note) : ''}</div>
+            <div style="margin-top:4px; font-size:13px;">
+              ${h.sets.map((s, idx) => `<span class="badge" style="margin:2px 4px 2px 0;">#${idx+1}: ${s.weight}kg × ${s.reps}</span>`).join('')}
+            </div>
+          </div>
+        `).join('') : '<div class="muted" style="margin-top:12px;">Aucune donnée enregistrée pour cet exercice.</div>'}
+      </div>
+    </div>
+  `;
 }
 
+// CHRONO FIABLE (Date.now) + AUDIO DÉBLOQUÉ AU CLIC + VIBRATION
+function unlockAudio() {
+  try {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
+    if (!audioCtx) audioCtx = new AudioCtx();
+    if (audioCtx.state === 'suspended') {
+      audioCtx.resume().catch(() => {});
+    }
+  } catch (e) {}
+}
+
+function playBeepSequence() {
+  if (!audioCtx) return;
+  const playTone = (startOffset, freq, dur) => {
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = 'sine';
+    osc.frequency.value = freq;
+    gain.gain.value = 0.12;
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    const t0 = audioCtx.currentTime + startOffset;
+    osc.start(t0);
+    osc.stop(t0 + dur);
+  };
+  playTone(0, 880, 0.15);
+  playTone(0.22, 1046, 0.22);
+}
+
+function beepFinish() {
+  try {
+    if (typeof navigator !== 'undefined' && navigator.vibrate) {
+      navigator.vibrate([200, 100, 200]);
+    }
+    if (!audioCtx) return;
+    if (audioCtx.state === 'suspended') {
+      audioCtx.resume().then(playBeepSequence).catch(() => {});
+    } else {
+      playBeepSequence();
+    }
+  } catch (e) {}
+}
+
+function startTimer(sec) {
+  if (!sec || sec <= 0) return;
+  unlockAudio();
+  stopTimer();
+  timerEndTime = Date.now() + sec * 1000;
+  document.getElementById('timerBar').classList.add('show');
+  updateTimerTick();
+  timerInterval = setInterval(updateTimerTick, 500);
+}
+
+function updateTimerTick() {
+  if (!timerEndTime) return;
+  const remaining = Math.ceil((timerEndTime - Date.now()) / 1000);
+  if (remaining <= 0) {
+    stopTimer();
+    beepFinish();
+  } else {
+    const m = String(Math.floor(remaining / 60)).padStart(2, '0');
+    const s = String(remaining % 60).padStart(2, '0');
+    document.getElementById('timerDisplay').textContent = `${m}:${s}`;
+  }
+}
+
+function adjustTimer(d) {
+  if (!timerEndTime) return;
+  timerEndTime += d * 1000;
+  updateTimerTick();
+}
+
+function stopTimer() {
+  clearInterval(timerInterval);
+  timerInterval = null;
+  timerEndTime = null;
+  document.getElementById('timerBar').classList.remove('show');
+}
+
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && timerEndTime) updateTimerTick();
+});
+
+// CALENDRIER
 function renderCalendar() {
   const y = calDate.getFullYear(), m = calDate.getMonth();
+  const todayStr = getLocalDateStr();
   document.getElementById('calMonthLabel').textContent = calDate.toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' });
   const firstDay = new Date(y, m, 1).getDay();
   const offset = (firstDay + 6) % 7;
@@ -491,234 +942,602 @@ function renderCalendar() {
   for (let d = 1; d <= daysInMonth; d++) {
     const ds = `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
     const has = state.logs.some(l => l.date === ds);
-    html += `<div class="cal-day ${has ? 'has-log' : ''}" onclick="showLogsForDate('${ds}')">${d}${has ? '<span class="dot"></span>' : ''}</div>`;
+    const isSelected = selectedCalendarDate === ds;
+    const isToday = ds === todayStr;
+    html += `<div class="cal-day ${has ? 'has-log' : ''} ${isSelected ? 'selected' : ''} ${isToday ? 'today' : ''}" onclick="showLogsForDate('${ds}')">${d}${has ? '<span class="dot"></span>' : ''}</div>`;
   }
   grid.innerHTML = html;
-  renderLogsList(state.logs.slice().reverse().slice(0, 10));
+
+  const titleEl = document.getElementById('calHistoryTitle');
+  const clearBtn = document.getElementById('calClearFilterBtn');
+  if (selectedCalendarDate) {
+    titleEl.textContent = `Séances du ${selectedCalendarDate}`;
+    clearBtn.classList.remove('hidden');
+    const found = state.logs.filter(l => l.date === selectedCalendarDate).slice().reverse();
+    renderLogsList(found, selectedCalendarDate);
+  } else {
+    titleEl.textContent = 'Historique récent';
+    clearBtn.classList.add('hidden');
+    renderLogsList(state.logs.slice().reverse().slice(0, 10));
+  }
 }
-function changeMonth(delta) { calDate.setMonth(calDate.getMonth() + delta); renderCalendar(); }
+
+function changeMonth(delta) {
+  calDate = new Date(calDate.getFullYear(), calDate.getMonth() + delta, 1);
+  selectedCalendarDate = null;
+  renderCalendar();
+}
+
 function showLogsForDate(ds) {
-  const found = state.logs.filter(l => l.date === ds);
-  renderLogsList(found, ds);
+  selectedCalendarDate = selectedCalendarDate === ds ? null : ds;
+  renderCalendar();
 }
+
+function clearCalendarFilter() {
+  selectedCalendarDate = null;
+  renderCalendar();
+}
+
+function toggleLogExpand(id) {
+  expandedLogs[id] = !expandedLogs[id];
+  renderCalendar();
+}
+
 function renderLogsList(logs, labelDate) {
   const c = document.getElementById('dayLogsContainer');
   if (!logs.length) {
     c.innerHTML = `<div class="card muted">Aucune séance${labelDate ? ' le ' + labelDate : ''}.</div>`;
     return;
   }
-  c.innerHTML = logs.map(l => `
-    <div class="card">
-      <div class="row">
-        <div>
-          <strong>${l.sessionName}</strong>
-          <div class="muted">${l.date}${l.note ? ' · ' + l.note : ''}</div>
-        </div>
-        <div class="row">
-          <button class="btn btn-secondary btn-sm" onclick="editLog('${l.id}')">Modifier</button>
-          <button class="btn btn-danger btn-sm" onclick="deleteLog('${l.id}')">Suppr.</button>
-        </div>
+  c.innerHTML = logs.map(l => {
+    const isExp = !!expandedLogs[l.id];
+    const previewHtml = isExp ? `
+      <div class="log-preview">
+        ${l.exercises.map(ex => `
+          <div>
+            <strong style="color:var(--text);">${escapeHtml(ex.name)}</strong>${ex.perHand ? ' (par main)' : ''} :
+            ${ex.sets.map(s => `${s.weight}kg×${s.reps}`).join(', ') || '—'}
+          </div>
+        `).join('')}
       </div>
-    </div>
-  `).join('');
+    ` : '';
+    return `
+      <div class="card">
+        <div class="row">
+          <div style="cursor:pointer; flex:1;" onclick="toggleLogExpand('${l.id}')">
+            <strong>${escapeHtml(l.sessionName)}</strong> <span class="muted">${isExp ? '▾' : '▸'}</span>
+            <div class="muted">${l.date}${l.note ? ' · ' + escapeHtml(l.note) : ''}</div>
+          </div>
+          <div class="row">
+            <button class="btn btn-secondary btn-sm" onclick="editLog('${l.id}')">Modifier</button>
+            <button class="btn btn-danger btn-sm" onclick="deleteLog('${l.id}')">Suppr.</button>
+          </div>
+        </div>
+        ${previewHtml}
+      </div>
+    `;
+  }).join('');
 }
 
 function deleteLog(id) {
   if (!confirm('Supprimer cette séance ?')) return;
   state.logs = state.logs.filter(l => l.id !== id);
+  delete expandedLogs[id];
   saveState();
   renderCalendar();
 }
 
 function openAddPastSession() {
-  const today = new Date().toISOString().slice(0, 10);
-  const log = {
+  const defaultDate = selectedCalendarDate || getLocalDateStr();
+  const root = document.getElementById('modalRoot');
+  root.classList.remove('hidden');
+  root.innerHTML = `
+    <div class="modal-backdrop" onclick="if(event.target===this) closeModal()">
+      <div class="modal">
+        <div class="row"><strong>Ajouter une séance passée</strong><button class="btn btn-secondary btn-sm" onclick="closeModal()">✕</button></div>
+        <label>Type de séance</label>
+        <select id="pastSessionType">
+          ${state.program.map((s, idx) => `<option value="${idx}">${escapeHtml(s.fullName || s.name)}</option>`).join('')}
+        </select>
+        <label>Date</label>
+        <input type="date" id="pastSessionDate" value="${defaultDate}">
+        <button class="btn btn-green" style="width:100%; margin-top:14px;" onclick="createPastSession()">Créer et remplir</button>
+      </div>
+    </div>
+  `;
+}
+
+function createPastSession() {
+  const idx = parseInt(document.getElementById('pastSessionType').value, 10) || 0;
+  const date = document.getElementById('pastSessionDate').value || getLocalDateStr();
+  const s = state.program[idx];
+  editingLogDraft = {
     id: 'log_' + Date.now(),
-    date: today,
-    sessionId: state.program[0].id,
-    sessionName: state.program[0].fullName,
+    date,
+    sessionId: s.id,
+    sessionName: s.fullName || s.name,
     note: '',
-    exercises: state.program[0].exercises.map(ex => ({
+    exercises: s.exercises.map(ex => ({
       id: ex.id, name: ex.name, perHand: ex.perHand, step: ex.step,
       sets: [{ weight: 0, reps: 10, done: true }]
     }))
   };
-  state.logs.push(log);
-  saveState();
-  editLog(log.id);
+  editingLogIsNew = true;
+  renderEditLogModal();
 }
 
 function editLog(id) {
   const log = state.logs.find(l => l.id === id);
   if (!log) return;
+  editingLogDraft = JSON.parse(JSON.stringify(log));
+  editingLogIsNew = false;
+  renderEditLogModal();
+}
+
+function syncEditModalHeader() {
+  if (!editingLogDraft) return;
+  const dEl = document.getElementById('edDate');
+  const nEl = document.getElementById('edNote');
+  if (dEl) editingLogDraft.date = dEl.value;
+  if (nEl) editingLogDraft.note = nEl.value;
+}
+
+function renderEditLogModal() {
+  if (!editingLogDraft) return;
+  const log = editingLogDraft;
   const root = document.getElementById('modalRoot');
   root.classList.remove('hidden');
   root.innerHTML = `
     <div class="modal-backdrop">
       <div class="modal">
-        <div class="row"><strong>Modifier la séance</strong><button class="btn btn-secondary btn-sm" onclick="closeModal()">✕</button></div>
+        <div class="row">
+          <strong>${editingLogIsNew ? 'Nouvelle séance passée' : 'Modifier la séance'}</strong>
+          <button class="btn btn-secondary btn-sm" onclick="closeModal()">✕</button>
+        </div>
+        <div class="muted" style="margin-top:4px;">${escapeHtml(log.sessionName)}</div>
         <label>Date</label>
-        <input type="date" id="edDate" value="${log.date}">
+        <input type="date" id="edDate" value="${log.date}" oninput="if(editingLogDraft) editingLogDraft.date=this.value">
         <label>Note</label>
-        <input type="text" id="edNote" value="${log.note || ''}">
+        <input type="text" id="edNote" value="${escapeHtml(log.note || '')}" oninput="if(editingLogDraft) editingLogDraft.note=this.value">
         <div id="edExos" style="margin-top:10px;">
           ${log.exercises.map((ex, ei) => `
             <div style="border-top:1px solid #334155;padding:8px 0;">
-              <strong>${ex.name}</strong>${ex.perHand ? '<span class="badge">par main</span>' : ''}
+              <strong>${escapeHtml(ex.name)}</strong>${ex.perHand ? '<span class="badge">par main</span>' : ''}
               ${ex.sets.map((s, si) => `
-                <div class="set-row">
+                <div class="set-row modal-set">
                   <span class="muted">#${si+1}</span>
                   <div class="stepper">
-                    <button onclick="edStep('${log.id}',${ei},${si},'weight',-${ex.step || 2.5})">−</button>
-                    <span>${s.weight} kg</span>
-                    <button onclick="edStep('${log.id}',${ei},${si},'weight',${ex.step || 2.5})">+</button>
+                    <button onclick="edStep(${ei},${si},'weight',-${ex.step || 2.5})">−</button>
+                    <span onclick="editInlineValue(this,'draft',${ei},${si},'weight',true)">${s.weight} kg</span>
+                    <button onclick="edStep(${ei},${si},'weight',${ex.step || 2.5})">+</button>
                   </div>
                   <div class="stepper">
-                    <button onclick="edStep('${log.id}',${ei},${si},'reps',-1)">−</button>
-                    <span>${s.reps} r</span>
-                    <button onclick="edStep('${log.id}',${ei},${si},'reps',1)">+</button>
+                    <button onclick="edStep(${ei},${si},'reps',-1)">−</button>
+                    <span onclick="editInlineValue(this,'draft',${ei},${si},'reps',true)">${s.reps} r</span>
+                    <button onclick="edStep(${ei},${si},'reps',1)">+</button>
                   </div>
-                  <button class="btn btn-danger btn-sm" onclick="edDelSet('${log.id}',${ei},${si})">✕</button>
+                  <button class="btn btn-danger btn-xs" onclick="edDelSet(${ei},${si})">✕</button>
                 </div>
               `).join('')}
-              <button class="btn btn-secondary btn-sm" onclick="edAddSet('${log.id}',${ei})">+ Série</button>
+              <button class="btn btn-secondary btn-xs" onclick="edAddSet(${ei})">+ Série</button>
             </div>
           `).join('')}
         </div>
-        <button class="btn btn-green" style="width:100%;margin-top:12px;" onclick="saveEditedLog('${log.id}')">Sauvegarder</button>
+        <div class="row" style="margin-top:12px;">
+          <button class="btn btn-secondary" style="flex:1;" onclick="closeModal()">Annuler</button>
+          <button class="btn btn-green" style="flex:1;" onclick="saveEditedLog()">Sauvegarder</button>
+        </div>
       </div>
     </div>
   `;
 }
-function edStep(id, ei, si, field, delta) {
-  const log = state.logs.find(l => l.id === id);
-  const s = log.exercises[ei].sets[si];
-  s[field] = Math.max(0, Math.round((s[field] + delta) * 10) / 10);
-  editLog(id);
+
+function edStep(ei, si, field, delta) {
+  if (!editingLogDraft) return;
+  syncEditModalHeader();
+  const s = editingLogDraft.exercises[ei].sets[si];
+  s[field] = field === 'reps'
+    ? Math.max(0, Math.round(s[field] + delta))
+    : Math.max(0, Math.round((s[field] + delta) * 10) / 10);
+  renderEditLogModal();
 }
-function edAddSet(id, ei) {
-  const log = state.logs.find(l => l.id === id);
-  const arr = log.exercises[ei].sets;
+
+function edAddSet(ei) {
+  if (!editingLogDraft) return;
+  syncEditModalHeader();
+  const arr = editingLogDraft.exercises[ei].sets;
   const last = arr[arr.length - 1] || { weight: 0, reps: 10, done: true };
-  arr.push({ ...last });
-  editLog(id);
+  arr.push({ weight: last.weight, reps: last.reps, done: true });
+  renderEditLogModal();
 }
-function edDelSet(id, ei, si) {
-  const log = state.logs.find(l => l.id === id);
-  log.exercises[ei].sets.splice(si, 1);
-  editLog(id);
+
+function edDelSet(ei, si) {
+  if (!editingLogDraft) return;
+  syncEditModalHeader();
+  editingLogDraft.exercises[ei].sets.splice(si, 1);
+  renderEditLogModal();
 }
-function saveEditedLog(id) {
-  const log = state.logs.find(l => l.id === id);
-  log.date = document.getElementById('edDate').value;
-  log.note = document.getElementById('edNote').value;
+
+function saveEditedLog() {
+  if (!editingLogDraft) return;
+  syncEditModalHeader();
+  if (!editingLogDraft.date) {
+    alert('Choisis une date valide.');
+    return;
+  }
+  editingLogDraft.note = (editingLogDraft.note || '').trim();
+  const cleanedExercises = editingLogDraft.exercises
+    .map(ex => ({ ...ex, sets: (ex.sets || []).filter(Boolean) }))
+    .filter(ex => ex.sets.length > 0);
+  if (!cleanedExercises.length) {
+    alert('Ajoute au moins une série avant de sauvegarder.');
+    return;
+  }
+  editingLogDraft.exercises = cleanedExercises;
+
+  if (editingLogIsNew) {
+    state.logs.push(editingLogDraft);
+  } else {
+    const idx = state.logs.findIndex(l => l.id === editingLogDraft.id);
+    if (idx !== -1) state.logs[idx] = editingLogDraft;
+    else state.logs.push(editingLogDraft);
+  }
+  sortLogs();
   saveState();
   closeModal();
   renderCalendar();
 }
-function closeModal() { document.getElementById('modalRoot').classList.add('hidden'); }
+
+function closeModal() {
+  editingLogDraft = null;
+  editingLogIsNew = false;
+  document.getElementById('modalRoot').classList.add('hidden');
+}
+
+// PR (HISTORIQUE TRIÉ PAR MEILLEURE CHARGE)
+function comparePR(a, b) {
+  const wDiff = (Number(b.weight) || 0) - (Number(a.weight) || 0);
+  if (wDiff !== 0) return wDiff;
+  const rDiff = (Number(b.reps) || 0) - (Number(a.reps) || 0);
+  if (rDiff !== 0) return rDiff;
+  return (b.date || '').localeCompare(a.date || '');
+}
 
 function renderPR() {
   const allExos = state.program.flatMap(s => s.exercises);
   const sel = document.getElementById('prExercise');
-  sel.innerHTML = allExos.map(e => `<option value="${e.id}">${e.name}${e.perHand ? ' (par main)' : ''}</option>`).join('');
-  document.getElementById('prDate').value = new Date().toISOString().slice(0, 10);
+  const prevSelected = sel.value;
+  sel.innerHTML = allExos.map(e => `<option value="${e.id}">${escapeHtml(e.name)}${e.perHand ? ' (par main)' : ''}</option>`).join('');
+  if (prevSelected && allExos.some(e => e.id === prevSelected)) sel.value = prevSelected;
+
+  const dateEl = document.getElementById('prDate');
+  if (!dateEl.value) dateEl.value = getLocalDateStr();
 
   const c = document.getElementById('prListContainer');
-  const entries = Object.entries(state.prs);
+  const entries = Object.entries(state.prs).filter(([, arr]) => Array.isArray(arr) && arr.length > 0);
   if (!entries.length) {
     c.innerHTML = `<div class="card muted">Aucun PR manuel enregistré.</div>`;
     return;
   }
-  c.innerHTML = entries.map(([id, pr]) => {
+  c.innerHTML = entries.map(([id, list]) => {
     const ex = allExos.find(e => e.id === id);
+    const sorted = list.slice().sort(comparePR);
+    const best = sorted[0];
+    const older = sorted.slice(1);
+    const est = best.reps > 1 ? ` · 1RM est. ${estimate1RM(best.weight, best.reps)} kg` : '';
     return `
       <div class="card">
         <div class="row">
           <div>
-            <strong>${ex ? ex.name : id}</strong>${ex && ex.perHand ? '<span class="badge">par main</span>' : ''}
-            <div style="color:var(--accent);font-size:18px;font-weight:700;margin-top:4px;">${pr.weight} kg × ${pr.reps}</div>
-            <div class="muted">${pr.date}${pr.note ? ' · ' + pr.note : ''}</div>
+            <strong>${escapeHtml(ex ? ex.name : id)}</strong>${ex && ex.perHand ? '<span class="badge">par main</span>' : ''}
+            <div style="color:var(--accent);font-size:18px;font-weight:700;margin-top:4px;">${best.weight} kg × ${best.reps}</div>
+            <div class="muted">${best.date}${est}${best.note ? ' · ' + escapeHtml(best.note) : ''}</div>
           </div>
-          <button class="btn btn-danger btn-sm" onclick="deletePR('${id}')">Suppr.</button>
+          <button class="btn btn-danger btn-xs" onclick="deletePREntry('${id}', 0)">Suppr.</button>
         </div>
+        ${older.length ? older.map((item, oi) => `
+          <div class="pr-hist-item">
+            <span class="muted">${item.date} : <strong>${item.weight} kg × ${item.reps}</strong>${item.note ? ' (' + escapeHtml(item.note) + ')' : ''}</span>
+            <button class="btn btn-secondary btn-xs" onclick="deletePREntry('${id}', ${oi + 1})">✕</button>
+          </div>
+        `).join('') : ''}
       </div>
     `;
   }).join('');
 }
+
 function savePR() {
   const exId = document.getElementById('prExercise').value;
-  const weight = parseFloat(document.getElementById('prWeight').value) || 0;
-  const reps = parseInt(document.getElementById('prReps').value) || 1;
-  const date = document.getElementById('prDate').value;
+  if (!exId) {
+    alert('Aucun exercice disponible dans le programme.');
+    return;
+  }
+  const rawW = String(document.getElementById('prWeight').value).trim().replace(/\s+/g, '').replace(',', '.');
+  const rawR = String(document.getElementById('prReps').value).trim().replace(/\s+/g, '');
+  const weight = Math.round(parseFloat(rawW) * 10) / 10;
+  const reps = parseInt(rawR, 10);
+  if (isNaN(weight) || weight <= 0) {
+    alert('Indique un poids supérieur à 0 kg.');
+    return;
+  }
+  if (isNaN(reps) || reps < 1) {
+    alert('Indique un nombre de répétitions valide (au moins 1).');
+    return;
+  }
+  const date = document.getElementById('prDate').value || getLocalDateStr();
   const note = document.getElementById('prNote').value.trim();
-  state.prs[exId] = { weight, reps, date, note };
+
+  if (!state.prs[exId] || !Array.isArray(state.prs[exId])) state.prs[exId] = [];
+  state.prs[exId].push({ weight, reps, date, note });
+  saveState();
+
+  document.getElementById('prWeight').value = '';
+  document.getElementById('prReps').value = '';
+  document.getElementById('prNote').value = '';
+  renderPR();
+}
+
+function deletePREntry(exId, sortedIdx) {
+  if (!state.prs[exId]) return;
+  const sorted = state.prs[exId].slice().sort(comparePR);
+  sorted.splice(sortedIdx, 1);
+  if (sorted.length) state.prs[exId] = sorted;
+  else delete state.prs[exId];
   saveState();
   renderPR();
 }
-function deletePR(id) { delete state.prs[id]; saveState(); renderPR(); }
 
+// PROGRAMME (CRUD SÉANCES & EXERCICES + RÉORGANISATION)
 function renderProgram() {
+  if (progSessionIdx >= state.program.length) progSessionIdx = Math.max(0, state.program.length - 1);
   const pills = document.getElementById('progSessionPills');
   pills.innerHTML = state.program.map((s, idx) =>
-    `<button class="pill ${idx === progSessionIdx ? 'active' : ''}" onclick="progSessionIdx=${idx};renderProgram();">${s.name}</button>`
+    `<button class="pill ${idx === progSessionIdx ? 'active' : ''}" onclick="progSessionIdx=${idx};renderProgram();">${escapeHtml(s.name)}</button>`
   ).join('');
   const s = state.program[progSessionIdx];
+  if (!s) return;
+  document.getElementById('progSessionMeta').textContent = s.fullName || s.name;
   document.getElementById('progExercisesList').innerHTML = s.exercises.map((ex, i) => `
     <div style="border-top:1px solid #334155;padding:10px 0;">
       <div class="row">
-        <div>
-          <strong>${ex.name}</strong>${ex.perHand ? '<span class="badge">par main</span>' : ''}
-          <div class="muted">${ex.sets} × ${ex.target} · Repos ${ex.rest}s · Pas ${ex.step}kg</div>
+        <div style="flex:1;">
+          <strong>${escapeHtml(ex.name)}</strong>${ex.perHand ? '<span class="badge">par main</span>' : ''}
+          <div class="muted">${ex.sets} × ${escapeHtml(ex.target)} · Repos ${ex.rest}s · Pas ${ex.step}kg</div>
         </div>
-        <button class="btn btn-danger btn-sm" onclick="deleteExo(${i})">Suppr.</button>
+        <div class="row-wrap">
+          <button class="btn btn-secondary btn-xs" onclick="moveExo(${i}, -1)" ${i === 0 ? 'disabled' : ''}>↑</button>
+          <button class="btn btn-secondary btn-xs" onclick="moveExo(${i}, 1)" ${i === s.exercises.length - 1 ? 'disabled' : ''}>↓</button>
+          <button class="btn btn-secondary btn-xs" onclick="openExerciseModal(${i})">Éditer</button>
+          <button class="btn btn-danger btn-xs" onclick="deleteExo(${i})">✕</button>
+        </div>
       </div>
     </div>
-  `).join('');
+  `).join('') || `<div class="muted" style="padding-top:10px;">Aucun exercice dans cette séance.</div>`;
 }
-function openAddExercise() {
-  const name = prompt('Nom de l’exercice :');
-  if (!name) return;
-  const sets = parseInt(prompt('Nombre de séries :', '3')) || 3;
-  const target = prompt('Répétitions cibles :', '10-12') || '10-12';
-  const rest = parseInt(prompt('Repos en secondes :', '90')) || 90;
-  const perHand = confirm('Charge par main (haltères) ? OK = Oui, Annuler = Non');
-  state.program[progSessionIdx].exercises.push({
-    id: 'ex_' + Date.now(), name, sets, target, rest, step: perHand ? 2 : 2.5, perHand
-  });
+
+function openSessionModal(editIdx = null) {
+  const isEdit = editIdx !== null && editIdx !== undefined;
+  const s = isEdit ? state.program[editIdx] : { name: '', fullName: '' };
+  const root = document.getElementById('modalRoot');
+  root.classList.remove('hidden');
+  root.innerHTML = `
+    <div class="modal-backdrop" onclick="if(event.target===this) closeModal()">
+      <div class="modal">
+        <div class="row">
+          <strong>${isEdit ? 'Renommer la séance' : 'Nouveau type de séance'}</strong>
+          <button class="btn btn-secondary btn-sm" onclick="closeModal()">✕</button>
+        </div>
+        <label>Nom court (affiché sur les boutons)</label>
+        <input type="text" id="sessName" placeholder="Ex: Cardio, Rappel Bras..." value="${escapeHtml(s.name)}">
+        <label>Titre complet</label>
+        <input type="text" id="sessFullName" placeholder="Ex: Séance 4 : Rappel Bras & Abdos" value="${escapeHtml(s.fullName)}">
+        <button class="btn btn-green" style="width:100%; margin-top:14px;" onclick="saveSessionType(${isEdit ? editIdx : 'null'})">
+          ${isEdit ? 'Sauvegarder' : 'Créer la séance'}
+        </button>
+      </div>
+    </div>
+  `;
+}
+
+function saveSessionType(editIdx) {
+  const name = document.getElementById('sessName').value.trim();
+  const fullName = document.getElementById('sessFullName').value.trim() || name;
+  if (!name) return alert('Indique un nom de séance.');
+  if (editIdx === null) {
+    state.program.push({ id: 'sess_' + Date.now(), name, fullName, exercises: [] });
+    progSessionIdx = state.program.length - 1;
+  } else {
+    state.program[editIdx].name = name;
+    state.program[editIdx].fullName = fullName;
+  }
   saveState();
-  activeDraft = {};
+  closeModal();
   renderProgram();
 }
+
+function deleteSessionType(idx) {
+  if (state.program.length <= 1) return alert('Tu dois garder au moins une séance.');
+  const s = state.program[idx];
+  if (!confirm(`Supprimer le type de séance "${s.name}" ? (Ton historique passé restera conservé.)`)) return;
+  delete activeDraft[s.id];
+  delete draftNotes[s.id];
+  saveDraft();
+  saveDraftNotes();
+  state.program.splice(idx, 1);
+  if (progSessionIdx >= state.program.length) progSessionIdx = 0;
+  if (currentSessionIdx >= state.program.length) currentSessionIdx = 0;
+  saveState();
+  renderProgram();
+}
+
+function openExerciseModal(editIdx = null) {
+  const isEdit = editIdx !== null && editIdx !== undefined;
+  const ex = isEdit
+    ? state.program[progSessionIdx].exercises[editIdx]
+    : { name: '', sets: 3, target: '10-12', rest: 90, step: 2.5, perHand: false };
+  const root = document.getElementById('modalRoot');
+  root.classList.remove('hidden');
+  root.innerHTML = `
+    <div class="modal-backdrop" onclick="if(event.target===this) closeModal()">
+      <div class="modal">
+        <div class="row">
+          <strong>${isEdit ? 'Modifier l’exercice' : 'Ajouter un exercice'}</strong>
+          <button class="btn btn-secondary btn-sm" onclick="closeModal()">✕</button>
+        </div>
+        <label>Nom de l’exercice</label>
+        <input type="text" id="exName" value="${escapeHtml(ex.name)}" placeholder="Ex: Élévations latérales haltères">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <div>
+            <label>Séries</label>
+            <input type="number" id="exSets" min="1" value="${ex.sets}">
+          </div>
+          <div>
+            <label>Cible (reps)</label>
+            <input type="text" id="exTarget" value="${escapeHtml(ex.target)}" placeholder="Ex: 10-12">
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <div>
+            <label>Repos (secondes)</label>
+            <input type="number" id="exRest" min="0" step="5" value="${ex.rest}">
+          </div>
+          <div>
+            <label>Pas (+ / − en kg)</label>
+            <input type="number" id="exStep" min="0.5" step="0.5" value="${ex.step}">
+          </div>
+        </div>
+        <label class="checkbox-line">
+          <input type="checkbox" id="exPerHand" ${ex.perHand ? 'checked' : ''}>
+          Charge par main (haltères)
+        </label>
+        <button class="btn btn-green" style="width:100%; margin-top:14px;" onclick="saveExercise(${isEdit ? editIdx : 'null'})">
+          ${isEdit ? 'Sauvegarder' : 'Ajouter'}
+        </button>
+      </div>
+    </div>
+  `;
+}
+
+function saveExercise(editIdx) {
+  const name = document.getElementById('exName').value.trim();
+  if (!name) return alert('Indique un nom d’exercice.');
+  const sets = Math.max(1, parseInt(document.getElementById('exSets').value, 10) || 3);
+  const target = document.getElementById('exTarget').value.trim() || '10-12';
+  const restRaw = parseInt(document.getElementById('exRest').value, 10);
+  const rest = isNaN(restRaw) ? 90 : Math.max(0, restRaw);
+  const step = Math.max(0.5, parseFloat(String(document.getElementById('exStep').value).replace(',', '.')) || 2.5);
+  const perHand = document.getElementById('exPerHand').checked;
+
+  const s = state.program[progSessionIdx];
+  if (editIdx === null) {
+    s.exercises.push({ id: 'ex_' + Date.now(), name, sets, target, rest, step, perHand });
+  } else {
+    const old = s.exercises[editIdx];
+    s.exercises[editIdx] = { ...old, name, sets, target, rest, step, perHand };
+    if (activeDraft[s.id] && activeDraft[s.id][old.id]) {
+      const arr = activeDraft[s.id][old.id];
+      if (sets > arr.length) {
+        const last = getLastPerf(old.id);
+        for (let i = arr.length; i < sets; i++) {
+          const ref = (last && last[i]) ? last[i] : (arr[arr.length - 1] || { weight: 0, reps: 10 });
+          arr.push({ weight: ref.weight, reps: ref.reps, done: false });
+        }
+      } else if (sets < arr.length) {
+        while (arr.length > sets && !arr[arr.length - 1].done) {
+          arr.pop();
+        }
+      }
+      saveDraft();
+    }
+  }
+  saveState();
+  closeModal();
+  renderProgram();
+}
+
+function moveExo(idx, dir) {
+  const arr = state.program[progSessionIdx].exercises;
+  const targetIdx = idx + dir;
+  if (targetIdx < 0 || targetIdx >= arr.length) return;
+  [arr[idx], arr[targetIdx]] = [arr[targetIdx], arr[idx]];
+  saveState();
+  renderProgram();
+}
+
 function deleteExo(i) {
   if (!confirm('Supprimer cet exercice ?')) return;
-  state.program[progSessionIdx].exercises.splice(i, 1);
+  const s = state.program[progSessionIdx];
+  const ex = s.exercises[i];
+  if (activeDraft[s.id]) delete activeDraft[s.id][ex.id];
+  saveDraft();
+  s.exercises.splice(i, 1);
   saveState();
-  activeDraft = {};
   renderProgram();
 }
 
 function exportData() {
   const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
+  a.href = url;
   a.download = 'arnold-split-backup.json';
   a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
+
 function importData(e) {
-  const file = e.target.files[0];
+  const input = e.target;
+  const file = input.files && input.files[0];
   if (!file) return;
   const reader = new FileReader();
   reader.onload = () => {
     try {
-      state = JSON.parse(reader.result);
+      const parsed = JSON.parse(reader.result);
+      if (!parsed || typeof parsed !== 'object' || !Array.isArray(parsed.program) || !parsed.program.length || !Array.isArray(parsed.logs)) {
+        throw new Error('Structure JSON invalide.');
+      }
+      const validProgram = parsed.program.every(s => s && typeof s.id === 'string' && typeof s.name === 'string' && Array.isArray(s.exercises));
+      const validLogs = parsed.logs.every(l => l && typeof l.id === 'string' && typeof l.date === 'string' && Array.isArray(l.exercises));
+      if (!validProgram || !validLogs) {
+        throw new Error('Format de séances ou d’historique invalide.');
+      }
+      if (!parsed.prs || typeof parsed.prs !== 'object' || Array.isArray(parsed.prs)) {
+        parsed.prs = {};
+      }
+      Object.keys(parsed.prs).forEach(k => {
+        if (!Array.isArray(parsed.prs[k])) {
+          parsed.prs[k] = parsed.prs[k] ? [parsed.prs[k]] : [];
+        }
+      });
+      state = parsed;
+      sortLogs();
       saveState();
       activeDraft = {};
+      draftNotes = {};
+      saveDraft();
+      saveDraftNotes();
+      selectedCalendarDate = null;
+      currentSessionIdx = 0;
+      progSessionIdx = 0;
       alert('Données importées !');
       renderWorkout();
-    } catch (err) { alert('Fichier invalide.'); }
+    } catch (err) {
+      alert('Fichier invalide : ' + (err.message || 'format JSON non reconnu.'));
+    } finally {
+      input.value = '';
+    }
+  };
+  reader.onerror = () => {
+    alert('Impossible de lire le fichier.');
+    input.value = '';
   };
   reader.readAsText(file);
+}
+
+function escapeHtml(str) {
+  return String(str || '').replace(/[&<>"']/g, m => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  }[m]));
 }
 
 function switchTab(tab, btn) {
